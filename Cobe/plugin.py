@@ -68,7 +68,6 @@ class Cobe(callbacks.Plugin):
     commands and "help Cobe <command>" to read their docs.
     """
     threaded = True
-    replacement = self.registryValue('strippedNickReplacementWord')
     
     def __init__(self, irc):
         self.__parent = super(Cobe, self)
@@ -79,9 +78,10 @@ class Cobe(callbacks.Plugin):
             if len(user) <= 4: # Do not replace short nicks, as they might very
                 # well be part of a word
                 continue
-            text = text.replace(user, self.replacement)
-            text = text.replace(user.lower(), self.replacement)
-            text = text.replace(user.capitalize(), self.replacement)
+            replacement = self.registryValue('strippedNickReplacementWord')
+            text = text.replace(user, replacement)
+            text = text.replace(user.lower(), replacement)
+            text = text.replace(user.capitalize(), replacement)
         return text
         
     def _getBrainDirectoryForChannel(self, channel):
@@ -231,7 +231,8 @@ class Cobe(callbacks.Plugin):
 
         if self.registryValue('stripNicks'):
             for user in irc.state.channels[channel].users:
-                text = self._replace_all(user, self.replacement, text)
+                replacement = self.registryValue('strippedNickReplacementWord')
+                text = self._replace_all(user, replacement, text)
         
         self._learn(irc, msg, channel, text, probability) # Now we can pass this to our learn function!
             
